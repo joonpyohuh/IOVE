@@ -1,0 +1,340 @@
+@import "tailwindcss";
+
+@theme {
+  /* ─── Off-white base — warm bone ladder ─── */
+  --color-bone-50: #fcfaf6;
+  --color-bone-100: #f7f4ed;
+  --color-bone-200: #f0ebe3;
+  --color-bone-300: #e8e2d8;
+
+  /* ─── Frost — translucent dawn white (no blue cast) ─── */
+  --color-frost-50: #faf8f4;
+  --color-frost-100: #f5f2eb;
+  --color-frost-200: #ebe6dd;
+
+  /* ─── Ink — warm neutrals for type (not cool gray) ─── */
+  --color-steel-100: #e8e4dc;
+  --color-steel-200: #d4cfc6;
+  --color-steel-300: #b8b2a8;
+  --color-steel-400: #9a9389;
+  --color-steel-500: #7a7369;
+  --color-steel-600: #5c5650;
+  --color-steel-700: #45413c;
+  --color-steel-800: #2e2b28;
+
+  /* ─── Oak — wood, used sparingly as the human-warmth accent ─── */
+  --color-oak-100: #ddd0bb;
+  --color-oak-200: #c5b394;
+  --color-oak-300: #a08864;
+  --color-oak-400: #6e5a3d;
+
+  /* ─── Night — dark UI base ─── */
+  --color-night: #080809;
+  --color-night-elevated: #121214;
+  --color-night-border: #2a2a2e;
+
+  --font-serif: "Cormorant Garamond", "Noto Serif KR", "Times New Roman", serif;
+  --font-display: "Italiana", "Cormorant Garamond", "Noto Serif KR", serif;
+  --font-sans: "Inter", "Noto Serif KR", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --font-hand: "Caveat", "Noto Serif KR", cursive;
+  --font-kr: "Noto Serif KR", "Cormorant Garamond", serif;
+}
+
+:root {
+  color-scheme: dark;
+  --grain-opacity: 0.05;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-night);
+  color: var(--color-bone-100);
+  font-family: var(--font-sans);
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-bone-100);
+  color: var(--color-night);
+}
+
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb {
+  background: var(--color-night-border);
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover { background: #3d3d42; }
+
+/* ============================================================
+   FILM GRAIN — universal subtle noise, the dawn temperature
+============================================================ */
+.grain::before {
+  content: "";
+  position: fixed;
+  inset: -50%;
+  pointer-events: none;
+  z-index: 60;
+  opacity: var(--grain-opacity);
+  mix-blend-mode: soft-light;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 1  0 0 0 0 1  0 0 0 0 1  0 0 0 0.35 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  background-size: 160px 160px;
+  animation: grain 1100ms steps(2) infinite;
+}
+
+@keyframes grain {
+  0%   { transform: translate(0, 0); }
+  25%  { transform: translate(-2%, 1%); }
+  50%  { transform: translate(1%, -1%); }
+  75%  { transform: translate(-1%, 2%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ============================================================
+   SCANLINE — soft, very subtle horizontal lines
+============================================================ */
+.scanline { position: relative; }
+.scanline::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0px,
+    transparent 3px,
+    rgba(255, 255, 255, 0.02) 3px,
+    rgba(255, 255, 255, 0.02) 4px
+  );
+  mix-blend-mode: soft-light;
+}
+
+/* ============================================================
+   GLITCH — the I ⇄ L flicker on the wordmark
+============================================================ */
+.glitch {
+  position: relative;
+  display: inline-block;
+  color: inherit;
+}
+
+.glitch[data-glitch]::before,
+.glitch[data-glitch]::after {
+  content: attr(data-glitch);
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 80ms linear;
+}
+
+.glitch[data-glitch]::before {
+  color: #8bb1b9;
+  transform: translate3d(0, 0, 0);
+  mix-blend-mode: screen;
+}
+.glitch[data-glitch]::after {
+  color: #c4b5a6;
+  transform: translate3d(0, 0, 0);
+  mix-blend-mode: screen;
+}
+
+.glitch.is-glitching::before {
+  opacity: 0.9;
+  animation: glitch-shift-a 240ms steps(3, end);
+}
+.glitch.is-glitching::after {
+  opacity: 0.9;
+  animation: glitch-shift-b 240ms steps(3, end);
+}
+.glitch.is-glitching > .glitch__core {
+  animation: glitch-core 240ms steps(3, end);
+}
+
+@keyframes glitch-shift-a {
+  0%   { transform: translate(-2px, 0); clip-path: inset(0 0 65% 0); }
+  35%  { transform: translate(2px, 1px); clip-path: inset(40% 0 20% 0); }
+  70%  { transform: translate(-1px, -1px); clip-path: inset(70% 0 5% 0); }
+  100% { transform: translate(0, 0); clip-path: inset(0 0 0 0); }
+}
+@keyframes glitch-shift-b {
+  0%   { transform: translate(2px, 0); clip-path: inset(60% 0 0 0); }
+  35%  { transform: translate(-2px, -1px); clip-path: inset(20% 0 50% 0); }
+  70%  { transform: translate(1px, 1px); clip-path: inset(0 0 70% 0); }
+  100% { transform: translate(0, 0); clip-path: inset(0 0 0 0); }
+}
+@keyframes glitch-core {
+  0%   { transform: translate(0, 0); filter: none; }
+  20%  { transform: translate(0.6px, -0.4px); filter: contrast(1.1); }
+  60%  { transform: translate(-0.6px, 0.4px); }
+  100% { transform: translate(0, 0); }
+}
+
+/* ============================================================
+   TYPOGRAPHY UTILITIES
+============================================================ */
+.tracking-display { letter-spacing: 0.18em; }
+.tracking-mega    { letter-spacing: 0.04em; }
+.tracking-label   { letter-spacing: 0.32em; }
+
+.font-hand { font-family: var(--font-hand); }
+.font-kr   { font-family: var(--font-kr); }
+
+/* a hand-written underline — slightly off-axis to feel "by hand" */
+.hand-underline {
+  position: relative;
+  display: inline-block;
+}
+.hand-underline::after {
+  content: "";
+  position: absolute;
+  left: -2%;
+  bottom: -6px;
+  width: 104%;
+  height: 6px;
+  pointer-events: none;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 8' preserveAspectRatio='none'><path d='M2 5 C 30 1, 60 7, 90 4 S 150 2, 198 5' stroke='%231b1d21' stroke-width='1.2' fill='none' stroke-linecap='round' opacity='0.85'/></svg>");
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+}
+
+/* ============================================================
+   METAL TEXT — brushed-steel gradient (sparing)
+============================================================ */
+.text-metal {
+  background-image: linear-gradient(
+    180deg,
+    #2d3036 0%,
+    #6a7079 28%,
+    #9097a0 50%,
+    #6a7079 72%,
+    #2d3036 100%
+  );
+  -webkit-background-clip: text;
+          background-clip: text;
+  color: transparent;
+  background-size: 100% 200%;
+  background-position: 0% 30%;
+}
+
+/* ============================================================
+   SURFACE TEXTURES (used inline as backgrounds via class)
+============================================================ */
+/* Brushed metal — fine vertical grain */
+.tex-metal {
+  position: relative;
+  background:
+    repeating-linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.05) 0px,
+      rgba(255, 255, 255, 0.05) 1px,
+      rgba(0, 0, 0, 0.04) 1px,
+      rgba(0, 0, 0, 0.04) 2px
+    ),
+    linear-gradient(180deg, #d6d8dc 0%, #b9bdc3 35%, #9097a0 70%, #6a7079 100%);
+}
+
+/* Translucent ice — soft frost gradient */
+.tex-ice {
+  background:
+    radial-gradient(60% 80% at 30% 20%, #ffffff 0%, transparent 60%),
+    linear-gradient(160deg, #f6f8f9 0%, #e8edf0 60%, #d4dde2 100%);
+}
+
+/* Wood grain — warm, gentle, irregular */
+.tex-wood {
+  background-color: #c5b394;
+  background-image:
+    repeating-linear-gradient(
+      88deg,
+      rgba(110, 90, 61, 0.08) 0px,
+      rgba(110, 90, 61, 0.08) 1px,
+      transparent 1px,
+      transparent 6px
+    ),
+    repeating-linear-gradient(
+      90deg,
+      rgba(110, 90, 61, 0.05) 0px,
+      rgba(110, 90, 61, 0.05) 2px,
+      transparent 2px,
+      transparent 14px
+    ),
+    radial-gradient(80% 100% at 30% 40%, rgba(255, 255, 255, 0.18) 0%, transparent 60%),
+    linear-gradient(180deg, #d4c5b0 0%, #c5b394 40%, #a08864 100%);
+}
+
+/* ============================================================
+   ANIMATIONS — restrained, never showy
+============================================================ */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(12px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+.anim-rise {
+  opacity: 0;
+  animation: rise 1100ms cubic-bezier(0.2, 0.7, 0.1, 1) forwards;
+}
+
+@keyframes fade-slow {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+.anim-fade { opacity: 0; animation: fade-slow 1600ms ease-out forwards; }
+
+@keyframes line-grow {
+  from { transform: scaleX(0); }
+  to   { transform: scaleX(1); }
+}
+.anim-line {
+  transform-origin: left center;
+  transform: scaleX(0);
+  animation: line-grow 1400ms cubic-bezier(0.2, 0.7, 0.1, 1) 200ms forwards;
+}
+
+@keyframes marquee {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+.anim-marquee { animation: marquee 38s linear infinite; }
+
+@keyframes shimmer-slow {
+  0%   { background-position: 0% 30%; }
+  100% { background-position: 0% 70%; }
+}
+.text-metal.shimmer { animation: shimmer-slow 6s ease-in-out infinite alternate; }
+
+/* a barely-perceptible breathing — for "frost" elements */
+@keyframes breathe {
+  0%, 100% { opacity: 0.85; }
+  50%      { opacity: 1; }
+}
+.anim-breathe { animation: breathe 4.5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-rise,
+  .anim-fade,
+  .anim-line,
+  .anim-marquee,
+  .anim-breathe,
+  .text-metal.shimmer,
+  .grain::before {
+    animation: none !important;
+  }
+  .anim-rise,
+  .anim-fade { opacity: 1; transform: none; }
+  .anim-line { transform: scaleX(1); }
+}
